@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive Guide: Skip Business Costing Tool</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc; /* slate-50 */
+        }
+        .step-active {
+            border-left-color: #3b82f6; /* blue-500 */
+            background-color: #eff6ff; /* blue-50 */
+        }
+        .step-active h3 {
+            color: #2563eb; /* blue-600 */
+        }
+        .highlight-target {
+            transition: all 0.3s ease-in-out;
+            box-shadow: 0 0 0 2px #3b82f6;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body class="text-slate-800"><div class="flex items-center space-x-3 p-4 font-sans">
+    <!-- Icon -->
+    <div class="w-14 h-14 border-4 border-blue-500 rounded-lg relative">
+         <div class="absolute w-10 h-8 border-t-4 border-l-4 border-b-4 border-blue-500 rounded-l-md" style="top: 4px; left: 4px;"></div>
+         <svg class="absolute text-green-500" style="bottom: -8px; right: -12px;" width="32" height="32" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="12" cy="12" r="11" fill="white" stroke="white" stroke-width="2"/>
+            <path d="M7 13.5L10 16.5L17 8.5" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+    </div>
+    <!-- Text -->
+    <div>
+        <div class="text-3xl font-bold text-slate-800">Skip Business</div>
+    </div>
+</div>
+
+<div class="flex items-center space-x-4 p-4 font-sans">
+    <!-- Icon -->
+    <div class="w-12 h-12 bg-lime-500 rounded-lg flex items-center justify-center">
+        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M17 20C17 21.1046 16.1046 22 15 22H9C7.89543 22 7 21.1046 7 20V13C7 11.8954 7.89543 11 9 11H15C16.1046 11 17 11.8954 17 13V14C17 15.1046 16.1046 16 15 16H9C7.89543 16 7 15.1046 7 14V4C7 2.89543 7.89543 2 9 2H15C16.1046 2 17 2.89543 17 4V11" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+    </div>
+    <!-- Text -->
+    <div>
+        <div class="text-2xl font-semibold text-slate-800 tracking-widest">SKIP</div>
+        <div class="text-sm font-medium text-slate-500 tracking-widest">BUSINESS</div>
+    </div>
+</div>
+
+<div class="flex items-center space-x-4 p-4 font-sans">
+    <!-- Icon -->
+    <div class="w-16 h-12 flex items-end">
+        <div class="w-full h-10 bg-blue-600" style="clip-path: polygon(0 0, 100% 20%, 100% 100%, 0% 100%);"></div>
+    </div>
+    <!-- Text -->
+    <div>
+        <div class="text-3xl font-bold text-blue-600 tracking-tight">SKIP</div>
+        <div class="text-lg font-light text-slate-600 tracking-wider">BUSINESS</div>
+    </div>
+</div>
+    <div class="container mx-auto p-4 md:p-8 max-w-7xl">
+        <!-- Header -->
+        <header class="text-center mb-10">
+            <h1 class="text-4xl font-bold text-slate-900">Ezra's Interactive Costing Guide</h1>
+            <p class="mt-2 text-lg text-slate-600">Learn how to price any job quickly and accurately.</p>
+        </header>
+
+        <!-- Main Layout -->
+        <main class="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12">
+            
+            <!-- Left Column: The Guide -->
+            <div class="guide-panel">
+                <h2 class="text-2xl font-bold text-slate-800 mb-6">How to Price a Job</h2>
+                <div class="space-y-4">
+                    <!-- Step 1 -->
+                    <div id="step-1" class="step p-5 border-l-4 border-slate-200 transition-all">
+                        <h3 class="font-bold text-xl mb-2">Step 1: Choose the Job Type</h3>
+                        <p class="text-slate-600">
+                            Start by selecting either "Skip Bin" or "Skip Bag" from the first dropdown menu on the right. This choice will adjust the other options available.
+                        </p>
+                    </div>
+                    <!-- Step 2 -->
+                    <div id="step-2" class="step p-5 border-l-4 border-slate-200 transition-all">
+                        <h3 class="font-bold text-xl mb-2">Step 2: Select Job Details</h3>
+                        <p class="text-slate-600">
+                            Now, specify the job details. Choose the **Size** and **Waste Type**. The available options will depend on whether you selected a bin or a bag.
+                        </p>
+                    </div>
+                    <!-- Step 3 -->
+                    <div id="step-3" class="step p-5 border-l-4 border-slate-200 transition-all">
+                        <h3 class="font-bold text-xl mb-2">Step 3: Enter the Distance</h3>
+                        <p class="text-slate-600 mb-2">
+                            Enter the distance in kilometres. Remember the rule:
+                        </p>
+                        <ul class="list-disc list-inside bg-slate-100 p-3 rounded-md text-slate-700">
+                            <li>For a **Skip Bin**, enter the total **round-trip** distance.</li>
+                            <li>For a **Skip Bag**, enter the **one-way** collection distance.</li>
+                        </ul>
+                    </div>
+                    <!-- Step 4 -->
+                    <div id="step-4" class="step p-5 border-l-4 border-slate-200 transition-all">
+                        <h3 class="font-bold text-xl mb-2">Step 4: Set Your Profit</h3>
+                        <p class="text-slate-600">
+                            The cost breakdown will appear below the calculator. To get your final customer price, enter your desired **Profit Margin %**. 20-25% is a good starting point.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Advanced Section -->
+                <div class="mt-12">
+                     <details class="bg-slate-100 rounded-lg p-5">
+                        <summary class="font-bold text-xl cursor-pointer text-slate-800">Advanced: Keeping the Model Accurate</summary>
+                        <div class="mt-4 text-slate-600">
+                            <p>You only need to do this when a real-world cost changes (like fuel prices or insurance).</p>
+                            <p class="mt-2">The Google Sheets workbook is the "engine room". To update a cost, find the correct sheet (e.g., `Config` for fuel price, or `Truck 1` for its insurance cost) and change the input value there. The model will automatically update everywhere.</p>
+                            <p class="mt-2"><strong>Example:</strong> If diesel goes up to $2.10, go to the `Config` sheet, find the "Fuel Price ($/L)" row, and change the value in the input cell to `2.10`.</p>
+                        </div>
+                    </details>
+                </div>
+            </div>
+
+            <!-- Right Column: The Quoting Tool -->
+            <div class="quote-tool-container sticky top-8 self-start">
+                <div class="bg-white p-6 rounded-xl shadow-lg border border-slate-200">
+                    <h2 class="text-2xl font-bold text-slate-800 mb-4 text-center">Live Quoting Calculator</h2>
+                    <form id="quoteForm" class="space-y-4">
+                        <div id="target-jobType">
+                            <label for="jobType" class="block text-sm font-medium text-slate-700">Job Type</label>
+                            <select id="jobType" class="mt-1 block w-full pl-3 pr-10 py-2 text-base border-slate-300 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm rounded-md">
+                                <option value="bin">Skip Bin Job</option>
+                                <option value="bag">Skip Bag Job</option>
+                            </select>
+                        </div>
+
+                        <div id="binOptions">
+                            <div id="target-binWasteType">
+                                <label for="binWasteType" class="block text-sm font-medium text-slate-700">Waste Type</label>
+                                <select id="binWasteType" class="mt-1 block w-full pl-3 pr-10 py-2 text-base border-slate-300 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm rounded-md"></select>
+                            </div>
+                        </div>
+
+                        <div id="bagOptions" class="hidden space-y-4">
+                            <div id="target-bagSize">
+                                <label for="bagSize" class="block text-sm font-medium text-slate-700">Bag Size</label>
+                                <select id="bagSize" class="mt-1 block w-full pl-3 pr-10 py-2 text-base border-slate-300 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm rounded-md"></select>
+                            </div>
+                            <div id="target-bagWasteType">
+                                <label for="bagWasteType" class="block text-sm font-medium text-slate-700">Waste Type</label>
+                                <select id="bagWasteType" class="mt-1 block w-full pl-3 pr-10 py-2 text-base border-slate-300 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm rounded-md"></select>
+                            </div>
+                        </div>
+
+                        <div id="target-distance">
+                            <label for="distance" class="block text-sm font-medium text-slate-700">Distance (km)</label>
+                            <input type="number" id="distance" value="50" class="mt-1 block w-full pl-3 pr-3 py-2 border border-slate-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm">
+                        </div>
+                        
+                        <div id="target-profit">
+                            <label for="profitMargin" class="block text-sm font-medium text-slate-700">Profit Margin (%)</label>
+                            <input type="number" id="profitMargin" value="25" class="mt-1 block w-full pl-3 pr-3 py-2 border border-slate-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm">
+                        </div>
+
+                        <button type="button" onclick="calculateQuote()" class="w-full flex justify-center py-3 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
+                            Calculate Price
+                        </button>
+                    </form>
+
+                    <div id="quoteResult" class="mt-6 hidden"></div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+<script>
+    const model = {
+        baseCosts: {
+            bin: 116.28,
+            bagGeneral: { 1: 131.98, 2: 198.61, 3: 267.24 },
+            bagGreen: { 1: 106.35, 2: 122.35, 3: 140.35 }
+        },
+        runningCostPerKm: 0.31,
+        tipFees: {
+            bins: { "General Waste": 79.00, "Inert Waste": 40.00, "Green Waste": 10.00, "Metal": 0.00, "Contaminated General": 153.00 }
+        },
+        overheadPerJob: 20.60
+    };
+
+    const ui = {
+        jobType: document.getElementById('jobType'),
+        binOptions: document.getElementById('binOptions'),
+        bagOptions: document.getElementById('bagOptions'),
+        binWasteType: document.getElementById('binWasteType'),
+        bagSize: document.getElementById('bagSize'),
+        bagWasteType: document.getElementById('bagWasteType'),
+        distance: document.getElementById('distance'),
+        profitMargin: document.getElementById('profitMargin'),
+        quoteResult: document.getElementById('quoteResult'),
+        steps: document.querySelectorAll('.step')
+    };
+    
+    let activeStep = 0;
+    let highlightTimeout;
+
+    function populateFormOptions() {
+        Object.keys(model.tipFees.bins).forEach(waste => ui.binWasteType.add(new Option(waste, waste)));
+        Object.keys(model.baseCosts.bagGeneral).forEach(size => ui.bagSize.add(new Option(`${size}m³`, size)));
+        ['General Waste', 'Green Waste'].forEach(waste => ui.bagWasteType.add(new Option(waste, waste)));
+    }
+
+    function toggleOptions() {
+        const isBin = ui.jobType.value === 'bin';
+        ui.binOptions.classList.toggle('hidden', !isBin);
+        ui.bagOptions.classList.toggle('hidden', isBin);
+    }
+    
+    function setActiveStep(stepIndex) {
+        activeStep = stepIndex;
+        ui.steps.forEach((step, index) => {
+            step.classList.toggle('step-active', index === stepIndex);
+        });
+
+        clearTimeout(highlightTimeout);
+        document.querySelectorAll('.highlight-target').forEach(el => el.classList.remove('highlight-target'));
+        
+        let targetId = '';
+        if (stepIndex === 0) targetId = 'target-jobType';
+        if (stepIndex === 1) targetId = ui.jobType.value === 'bin' ? 'target-binWasteType' : 'target-bagSize';
+        if (stepIndex === 2) targetId = 'target-distance';
+        if (stepIndex === 3) targetId = 'target-profit';
+
+        if (targetId) {
+            const targetElement = document.getElementById(targetId);
+            if (targetElement) {
+                targetElement.classList.add('highlight-target');
+                highlightTimeout = setTimeout(() => {
+                    targetElement.classList.remove('highlight-target');
+                }, 2000);
+            }
+        }
+    }
+
+    function calculateQuote() {
+        let directCost = 0;
+        let breakdownHtml = '';
+        const dist = parseFloat(ui.distance.value) || 0;
+        const profit = parseFloat(ui.profitMargin.value) || 0;
+
+        if (ui.jobType.value === 'bin') {
+            const wasteType = ui.binWasteType.value;
+            const tipFee = model.tipFees.bins[wasteType] * 2; // for 2m³ bin
+            const distanceCost = model.runningCostPerKm * dist;
+            directCost = model.baseCosts.bin + distanceCost + tipFee;
+            breakdownHtml = `<p>Base (Truck, Bin, Labor): <span class="float-right font-medium">$${model.baseCosts.bin.toFixed(2)}</span></p>
+                             <p>Distance Cost (${dist} km): <span class="float-right font-medium">$${distanceCost.toFixed(2)}</span></p>
+                             <p>Tip Fee (${wasteType}): <span class="float-right font-medium">$${tipFee.toFixed(2)}</span></p>`;
+        } else {
+            const size = ui.bagSize.value;
+            const waste = ui.bagWasteType.value;
+            if (waste === 'Green Waste') {
+                const base = model.baseCosts.bagGreen[size];
+                const distanceCost = model.runningCostPerKm * (dist + 15);
+                directCost = base + distanceCost;
+                breakdownHtml = `<p>Base (Collection & Local Tip Run): <span class="float-right font-medium">$${base.toFixed(2)}</span></p>
+                                 <p>Total Distance Cost (${dist}+15 km): <span class="float-right font-medium">$${distanceCost.toFixed(2)}</span></p>`;
+            } else { // General Waste
+                const base = model.baseCosts.bagGeneral[size];
+                const distanceCost = model.runningCostPerKm * dist;
+                directCost = base + distanceCost;
+                breakdownHtml = `<p>Base (Collection, Bag, Tip, Levy): <span class="float-right font-medium">$${base.toFixed(2)}</span></p>
+                                 <p>Distance Cost (${dist} km): <span class="float-right font-medium">$${distanceCost.toFixed(2)}</span></p>`;
+            }
+        }
+
+        const overhead = model.overheadPerJob;
+        const breakEven = directCost + overhead;
+        const finalPrice = breakEven * (1 + profit / 100);
+
+        ui.quoteResult.innerHTML = `
+            <div class="space-y-2 text-sm text-slate-600">
+                <h4 class="font-bold text-base text-slate-800 border-b pb-2 mb-2">Cost Breakdown</h4>
+                ${breakdownHtml}
+                <p>Overhead Allocation: <span class="float-right font-medium">$${overhead.toFixed(2)}</span></p>
+            </div>
+            <div class="mt-4 pt-4 border-t-2 border-slate-200 space-y-2">
+                <p class="font-bold text-slate-800">Break-Even Cost: <span class="float-right text-lg">$${breakEven.toFixed(2)}</span></p>
+                <p class="font-bold text-blue-600">Final Customer Price: <span class="float-right text-2xl">$${finalPrice.toFixed(2)}</span></p>
+            </div>
+        `;
+        ui.quoteResult.classList.remove('hidden');
+    }
+
+    window.onload = () => {
+        populateFormOptions();
+        toggleOptions();
+        setActiveStep(0);
+
+        ui.jobType.addEventListener('change', () => {
+            toggleOptions();
+            setActiveStep(activeStep); // Re-evaluate highlight based on new selection
+        });
+        
+        ui.steps.forEach((step, index) => {
+            step.addEventListener('click', () => setActiveStep(index));
+        });
+    };
+</script>
+</body>
+</html>

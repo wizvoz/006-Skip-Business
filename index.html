@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Skip Business Costing Tool</title>
+    <style>
+        body { font-family: sans-serif; line-height: 1.6; margin: 0; padding: 20px; background-color: #f4f4f4; color: #333; }
+        .container { max-width: 1200px; margin: auto; background: #fff; padding: 20px; border-radius: 8px; box-shadow: 0 0 10px rgba(0,0,0,0.1); }
+        h1, h2 { color: #0056b3; }
+        hr { border: 0; height: 1px; background: #ddd; margin: 30px 0; }
+        .main-layout { display: flex; flex-wrap: wrap; gap: 30px; }
+        .config-panel, .quote-tool { flex: 1; min-width: 400px; }
+        fieldset { border: 1px solid #ccc; border-radius: 5px; padding: 15px; margin-bottom: 15px; }
+        legend { font-weight: bold; color: #0056b3; padding: 0 10px; }
+        label { display: block; margin-bottom: 5px; font-weight: bold; }
+        input[type="number"], input[type="text"], select { width: 95%; padding: 8px; margin-bottom: 10px; border-radius: 4px; border: 1px solid #ccc; }
+        button { background-color: #007bff; color: white; padding: 10px 15px; border: none; border-radius: 5px; cursor: pointer; font-size: 16px; }
+        button:hover { background-color: #0056b3; }
+        #quoteResult { margin-top: 20px; padding: 15px; background-color: #e9f5ff; border-left: 5px solid #007bff; }
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>Skip Business Costing Tool</h1>
+        <p>Use the <strong>Quoting Calculator</strong> for daily job pricing. Use the <strong>Configuration Panel</strong> to view or update the underlying business costs.</p>
+        <hr>
+
+        <div class="main-layout">
+            <div class="quote-tool">
+                <h2>Quoting Calculator</h2>
+                <form id="quoteForm">
+                    <fieldset>
+                        <legend>1. Job Type</legend>
+                        <select id="jobType">
+                            <option value="bin">Skip Bin Job</option>
+                            <option value="bag">Skip Bag Job</option>
+                        </select>
+                    </fieldset>
+
+                    <fieldset id="binOptions">
+                        <legend>2. Skip Bin Details</legend>
+                        <label for="binSize">Bin Size</label>
+                        <select id="binSize">
+                            <option value="2">2m³</option>
+                        </select>
+                        <label for="binWasteType">Waste Type</label>
+                        <select id="binWasteType"></select>
+                    </fieldset>
+
+                    <fieldset id="bagOptions" class="hidden">
+                        <legend>2. Skip Bag Details</legend>
+                        <label for="bagSize">Bag Size</label>
+                        <select id="bagSize"></select>
+                        <label for="bagWasteType">Waste Type</label>
+                        <select id="bagWasteType"></select>
+                    </fieldset>
+
+                    <fieldset>
+                        <legend>3. Distance</legend>
+                        <label for="distance">Collection Kilometres (km)</label>
+                        <input type="number" id="distance" value="0" required>
+                        <small>For bins: enter total round-trip km. For bags: enter collection trip km only.</small>
+                    </fieldset>
+                    
+                    <button type="button" onclick="calculateQuote()">Calculate Cost</button>
+                </form>
+
+                <div id="quoteResult" class="hidden"></div>
+            </div>
+
+            <div class="config-panel">
+                <h2>Configuration Panel</h2>
+                <p>Advanced users can edit the model's costs here.</p>
+                <fieldset>
+                    <legend>General Overheads</legend>
+                    <label for="conf_overheadPerJob">Overhead Allocation per Job ($)</label>
+                    <input type="number" id="conf_overheadPerJob">
+                </fieldset>
+                 <fieldset>
+                    <legend>Truck #1 (Skip Truck)</legend>
+                    <label for="conf_truck1_fixed">Fixed Cost per Day ($)</label>
+                    <input type="number" id="conf_truck1_fixed">
+                    <label for="conf_truck1_running">Running Cost per km ($)</label>
+                    <input type="number" id="conf_truck1_running">
+                </fieldset>
+                <fieldset>
+                    <legend>Truck #2 (Hiab Truck)</legend>
+                     <label for="conf_truck2_fixed">Fixed Cost per Day ($)</label>
+                    <input type="number" id="conf_truck2_fixed">
+                    <label for="conf_truck2_running">Running Cost per km ($)</label>
+                    <input type="number" id="conf_truck2_running">
+                </fieldset>
+                 <fieldset>
+                    <legend>Labor Costs</legend>
+                    <label for="conf_laborBin">Bin Job Labor ($)</label>
+                    <input type="number" id="conf_laborBin">
+                    <label for="conf_laborBagGeneral">Bag Collection Labor (General) ($)</label>
+                    <input type="number" id="conf_laborBagGeneral">
+                     <label for="conf_laborBagGreen">Bag Collection Labor (Green) ($)</label>
+                    <input type="number" id="conf_laborBagGreen">
+                </fieldset>
+                </div>
+        </div>
+    </div>
+
+<script>
+    // [DEBUG] Log script initialization
+    console.log("Costing Tool Initialized.");
+
+    // --- MODEL CONFIGURATION DATA ---
+    // This object holds all the numbers we calculated.
+    // All costs are in dollars ($). All distances in kilometers (km).
+    const modelConfig = {
+        truck1: { fixedCostPerDay: 27.42, runningCostPerKm: 0.31 },
+        truck2: { fixedCostPerDay: 46.70, runningCostPerKm: 0.31, collectionsPerDay: 2 },
+        // Truck 3 costs are baked into the bag disposal levy
+        
+        labor: {
+            binJob: 65.00,
+            bagGeneral: 40.00,
+            bagGreen: 65.00,
+        },
+        
+        bin: { costPerRental: 23.86 },
+        
+        bags: {
+            1: { price: 8.00, volume: 1 },
+            2: { price: 14.00, volume: 2 },
+            3: { price: 22.00, volume: 3 },
+        },
+        
+        tipFees: {
+            bins: {
+                "General Waste": 79.00,
+                "Inert Waste": 40.00,
+                "Green Waste": 10.00,
+                "Metal": 0.00,
+                "Contaminated General": 153.00,
+            },
+            bags: {
+                "General Waste": 34.00,
+                "Green Waste": 10.00,
+            }
+        },
+
+        disposalLevyPerM3: 26.63, // Cost of Albany trip for bags
+        overheadPerJob: 20.60,
+    };
+
+    // --- INITIALIZATION FUNCTIONS ---
+    function populateFormOptions() {
+        // [DEBUG] Log form population
+        console.log("Populating form options.");
+
+        const binWasteSelect = document.getElementById('binWasteType');
+        for (const wasteType in modelConfig.tipFees.bins) {
+            binWasteSelect.add(new Option(wasteType, wasteType));
+        }
+
+        const bagSizeSelect = document.getElementById('bagSize');
+        for (const size in modelConfig.bags) {
+            bagSizeSelect.add(new Option(`${size}m³`, size));
+        }
+
+        const bagWasteSelect = document.getElementById('bagWasteType');
+        for (const wasteType in modelConfig.tipFees.bags) {
+            bagWasteSelect.add(new Option(wasteType, wasteType));
+        }
+    }
+    
+    function populateConfigPanel() {
+        // [DEBUG] Log config panel population
+        console.log("Populating configuration panel.");
+
+        document.getElementById('conf_overheadPerJob').value = modelConfig.overheadPerJob;
+        document.getElementById('conf_truck1_fixed').value = modelConfig.truck1.fixedCostPerDay;
+        document.getElementById('conf_truck1_running').value = modelConfig.truck1.runningCostPerKm;
+        document.getElementById('conf_truck2_fixed').value = modelConfig.truck2.fixedCostPerDay;
+        document.getElementById('conf_truck2_running').value = modelConfig.truck2.runningCostPerKm;
+        document.getElementById('conf_laborBin').value = modelConfig.labor.binJob;
+        document.getElementById('conf_laborBagGeneral').value = modelConfig.labor.bagGeneral;
+        document.getElementById('conf_laborBagGreen').value = modelConfig.labor.bagGreen;
+    }
+
+
+    // --- EVENT LISTENERS ---
+    document.getElementById('jobType').addEventListener('change', function() {
+        // [DEBUG] Log job type change
+        console.log("Job type changed to:", this.value);
+
+        const binOptions = document.getElementById('binOptions');
+        const bagOptions = document.getElementById('bagOptions');
+        if (this.value === 'bin') {
+            binOptions.classList.remove('hidden');
+            bagOptions.classList.add('hidden');
+        } else {
+            binOptions.classList.add('hidden');
+            bagOptions.classList.remove('hidden');
+        }
+    });
+
+
+    // --- CALCULATION LOGIC ---
+    function calculateQuote() {
+        const jobType = document.getElementById('jobType').value;
+        const distance = parseFloat(document.getElementById('distance').value);
+        let directCost = 0;
+        let breakdown = "";
+
+        // [DEBUG] Log calculation start
+        console.log("Calculating quote for:", jobType);
+
+        if (jobType === 'bin') {
+            const binSize = 2; // Hardcoded as we only modeled 2m³
+            const wasteType = document.getElementById('binWasteType').value;
+            const tipRate = modelConfig.tipFees.bins[wasteType];
+            
+            const baseCost = modelConfig.truck1.fixedCostPerDay + modelConfig.bin.costPerRental + modelConfig.labor.binJob;
+            const distanceCost = modelConfig.truck1.runningCostPerKm * distance;
+            const tipFee = tipRate * binSize;
+            
+            directCost = baseCost + distanceCost + tipFee;
+
+            breakdown = `<h3>Bin Job Cost Breakdown (2m³)</h3>
+                         <p>Base Cost (Truck, Bin, Labor): $${baseCost.toFixed(2)}</p>
+                         <p>Distance Cost (${distance} km): $${distanceCost.toFixed(2)}</p>
+                         <p>Tip Fee (${wasteType}): $${tipFee.toFixed(2)}</p>`;
+        } 
+        else if (jobType === 'bag') {
+            const bagSizeKey = document.getElementById('bagSize').value;
+            const bag = modelConfig.bags[bagSizeKey];
+            const wasteType = document.getElementById('bagWasteType').value;
+            
+            let collectionCost = 0;
+            let disposalCost = 0;
+            
+            const truck2FixedAllocated = modelConfig.truck2.fixedCostPerDay / modelConfig.truck2.collectionsPerDay;
+            const truck2RunningCost = modelConfig.truck2.runningCostPerKm * distance;
+
+            if (wasteType === 'Green Waste') {
+                const localTipRunKm = 15;
+                const totalKm = distance + localTipRunKm;
+                const totalRunningCost = modelConfig.truck2.runningCostPerKm * totalKm;
+                
+                const baseFixedPart = truck2FixedAllocated + modelConfig.labor.bagGreen + bag.price + (modelConfig.tipFees.bags[wasteType] * bag.volume);
+                directCost = baseFixedPart + totalRunningCost;
+
+                breakdown = `<h3>Green Waste Bag Job (${bag.volume}m³)</h3>
+                             <p>Base Fixed (Truck, Labor, Bag, Tip): $${baseFixedPart.toFixed(2)}</p>
+                             <p>Total Running Cost (${totalKm} km): $${totalRunningCost.toFixed(2)}</p>`;
+
+            } else { // General Waste
+                const collectionCostFixed = truck2FixedAllocated + modelConfig.labor.bagGeneral;
+                collectionCost = collectionCostFixed + truck2RunningCost;
+                
+                const tipFee = modelConfig.tipFees.bags[wasteType] * bag.volume;
+                const disposalLevy = modelConfig.disposalLevyPerM3 * bag.volume;
+                disposalCost = bag.price + tipFee + disposalLevy;
+                
+                directCost = collectionCost + disposalCost;
+
+                breakdown = `<h3>General Waste Bag Job (${bag.volume}m³)</h3>
+                             <p>Collection Cost (${distance} km): $${collectionCost.toFixed(2)}</p>
+                             <p>Disposal Cost (Bag, Tip, Levy): $${disposalCost.toFixed(2)}</p>`;
+            }
+        }
+        
+        const overheadCost = modelConfig.overheadPerJob;
+        const totalBreakEven = directCost + overheadCost;
+
+        const resultDiv = document.getElementById('quoteResult');
+        resultDiv.innerHTML = `${breakdown}
+                             <hr>
+                             <p><strong>Direct Job Cost: $${directCost.toFixed(2)}</strong></p>
+                             <p>+ Overhead Allocation: $${overheadCost.toFixed(2)}</p>
+                             <h3>Total Break-Even Cost: $${totalBreakEven.toFixed(2)}</h3>
+                             <p><em>Add your desired profit margin to this amount to get the final customer price.</em></p>`;
+        resultDiv.classList.remove('hidden');
+
+        // [DEBUG] Log calculation result
+        console.log("Calculation Complete. Break-even cost:", totalBreakEven.toFixed(2));
+    }
+
+    // --- SCRIPT EXECUTION START ---
+    window.onload = () => {
+        populateFormOptions();
+        populateConfigPanel();
+        // Trigger the change event to set the initial form state correctly
+        document.getElementById('jobType').dispatchEvent(new Event('change'));
+    };
+</script>
+
+</body>
+</html>

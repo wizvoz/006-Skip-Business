@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dynamic Costing Model Tool</title>
+    <style>
+        :root { --primary-color: #0056b3; --secondary-color: #007bff; --light-bg: #f4f4f4; --border-color: #ccc; }
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; line-height: 1.6; margin: 0; padding: 20px; background-color: var(--light-bg); color: #333; }
+        .container { max-width: 1400px; margin: auto; background: #fff; padding: 20px; border-radius: 8px; box-shadow: 0 0 15px rgba(0,0,0,0.1); }
+        h1, h2, h3 { color: var(--primary-color); }
+        hr { border: 0; height: 1px; background: #ddd; margin: 30px 0; }
+        .main-layout { display: grid; grid-template-columns: 1fr 2fr; gap: 30px; }
+        .quote-tool-container { grid-column: 1 / 2; }
+        .config-panel { grid-column: 2 / 3; }
+        fieldset { border: 1px solid var(--border-color); border-radius: 5px; padding: 15px; margin-bottom: 20px; background-color: #fafafa; }
+        legend { font-weight: bold; color: var(--primary-color); padding: 0 10px; font-size: 1.2em; }
+        .config-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; }
+        label { display: block; margin-bottom: 3px; font-weight: bold; font-size: 0.9em; }
+        input[type="number"], input[type="text"], select { width: 100%; padding: 8px; box-sizing: border-box; border-radius: 4px; border: 1px solid var(--border-color); font-size: 1em; }
+        button { background-color: var(--secondary-color); color: white; padding: 12px 18px; border: none; border-radius: 5px; cursor: pointer; font-size: 18px; width: 100%; }
+        button:hover { background-color: var(--primary-color); }
+        #quoteResult { margin-top: 20px; padding: 15px; background-color: #e9f5ff; border-left: 5px solid var(--secondary-color); }
+        .hidden { display: none; }
+        .calculated-value { font-weight: bold; color: var(--primary-color); background-color: #eef; padding: 8px; border-radius: 4px; text-align: center; border: 1px solid #cce; }
+        .config-item > div { margin-top: 5px; }
+        @media (max-width: 1200px) { .main-layout { grid-template-columns: 1fr; } .quote-tool-container, .config-panel { grid-column: auto; } }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>Dynamic Costing Model</h1>
+        <p>Use the <strong>Quoting Calculator</strong> for daily job pricing. Use the <strong>Configuration Panel</strong> to edit any base cost, and see the derived costs update in real-time.</p>
+        <hr>
+
+        <div class="main-layout">
+            <div class="quote-tool-container">
+                <h2>Quoting Calculator</h2>
+                <form id="quoteForm">
+                    <fieldset>
+                        <legend>1. Job Type</legend>
+                        <select id="jobType">
+                            <option value="bin">Skip Bin Job</option>
+                            <option value="bag">Skip Bag Job</option>
+                        </select>
+                    </fieldset>
+                    <fieldset id="binOptions">
+                        <legend>2. Skip Bin Details</legend>
+                        <label for="binSize">Bin Size</label>
+                        <select id="binSize" disabled><option value="2">2m³</option></select>
+                        <label for="binWasteType">Waste Type</label>
+                        <select id="binWasteType"></select>
+                    </fieldset>
+                    <fieldset id="bagOptions" class="hidden">
+                        <legend>2. Skip Bag Details</legend>
+                        <label for="bagSize">Bag Size</label>
+                        <select id="bagSize"></select>
+                        <label for="bagWasteType">Waste Type</label>
+                        <select id="bagWasteType"></select>
+                    </fieldset>
+                    <fieldset>
+                        <legend>3. Distance</legend>
+                        <label for="distance">Collection Kilometres (km)</label>
+                        <input type="number" id="distance" value="50" required>
+                        <small>Bins: total round-trip km. Bags: one-way collection trip km.</small>
+                    </fieldset>
+                    <button type="button" onclick="calculateQuote()">Calculate Cost</button>
+                </form>
+                <div id="quoteResult" class="hidden"></div>
+            </div>
+
+            <div class="config-panel">
+                <h2>Configuration Panel</h2>
+                <div id="configForm">
+                    <fieldset>
+                        <legend>Business-Wide Costs</legend>
+                        <div class="config-grid">
+                            <div class="config-item">
+                                <label for="conf_totalAnnualOverheads">Total Annual Overheads ($)</label>
+                                <input type="number" id="conf_totalAnnualOverheads">
+                            </div>
+                            <div class="config-item">
+                                <label for="conf_totalAnnualJobs">Total Annual Jobs</label>
+                                <input type="number" id="conf_totalAnnualJobs">
+                            </div>
+                            <div class="config-item">
+                                <label>CALCULATED: Overhead / Job</label>
+                                <div class="calculated-value" id="calc_overheadPerJob">$0.00</div>
+                            </div>
+                        </div>
+                    </fieldset>
+                    <fieldset>
+                        <legend>Truck #1 (Skip Truck)</legend>
+                        <div class="config-grid">
+                            <div class="config-item"><label>Purchase Price</label><input type="number" id="conf_t1_price"></div>
+                            <div class="config-item"><label>Salvage Value</label><input type="number" id="conf_t1_salvage"></div>
+                            <div class="config-item"><label>Lifespan (Yrs)</label><input type="number" id="conf_t1_lifespan"></div>
+                            <div class="config-item"><label>Annual Rego</label><input type="number" id="conf_t1_rego"></div>
+                            <div class="config-item"><label>Annual Insurance</label><input type="number" id="conf_t1_insurance"></div>
+                            <div class="config-item"><label>Annual Maint.</label><input type="number" id="conf_t1_maint"></div>
+                            <div class="config-item"><label>Operating Days/Yr</label><input type="number" id="conf_t1_opDays"></div>
+                            <div class="config-item"><label>Fuel (L/100km)</label><input type="number" id="conf_t1_fuelConsumption"></div>
+                            <div class="config-item"><label>Fuel Price ($/L)</label><input type="number" id="conf_fuelPrice"></div>
+                            <div class="config-item"><label>Tyre Set Cost</label><input type="number" id="conf_t1_tyreCost"></div>
+                            <div class="config-item"><label>Tyre Lifespan (km)</label><input type="number" id="conf_t1_tyreLifespan"></div>
+                            <div class="config-item"><label>CALC: Fixed Cost / Day</label><div class="calculated-value" id="calc_t1_fixedCostPerDay">$0.00</div></div>
+                            <div class="config-item"><label>CALC: Running Cost / km</label><div class="calculated-value" id="calc_t1_runningCostPerKm">$0.00</div></div>
+                        </div>
+                    </fieldset>
+                     <fieldset>
+                        <legend>Truck #2 (Hiab)</legend>
+                        <div class="config-grid">
+                            <div class="config-item"><label>Purchase Price</label><input type="number" id="conf_t2_price"></div>
+                            <div class="config-item"><label>Salvage Value</label><input type="number" id="conf_t2_salvage"></div>
+                            <div class="config-item"><label>Lifespan (Yrs)</label><input type="number" id="conf_t2_lifespan"></div>
+                            <div class="config-item"><label>Annual Rego</label><input type="number" id="conf_t2_rego"></div>
+                            <div class="config-item"><label>Annual Insurance</label><input type="number" id="conf_t2_insurance"></div>
+                            <div class="config-item"><label>Annual Maint.</label><input type="number" id="conf_t2_maint"></div>
+                            <div class="config-item"><label>Operating Days/Yr</label><input type="number" id="conf_t2_opDays"></div>
+                            <div class="config-item"><label>Fuel (L/100km)</label><input type="number" id="conf_t2_fuelConsumption"></div>
+                            <div class="config-item"><label>Tyre Set Cost</label><input type="number" id="conf_t2_tyreCost"></div>
+                            <div class="config-item"><label>Tyre Lifespan (km)</label><input type="number" id="conf_t2_tyreLifespan"></div>
+                            <div class="config-item"><label>Collections / Day</label><input type="number" id="conf_t2_collectionsPerDay"></div>
+                            <div class="config-item"><label>CALC: Fixed Cost / Day</label><div class="calculated-value" id="calc_t2_fixedCostPerDay">$0.00</div></div>
+                            <div class="config-item"><label>CALC: Running Cost / km</label><div class="calculated-value" id="calc_t2_runningCostPerKm">$0.00</div></div>
+                        </div>
+                    </fieldset>
+                    <fieldset>
+                        <legend>Truck #3 (Tipper)</legend>
+                         <div class="config-grid">
+                            <div class="config-item"><label>Purchase Price</label><input type="number" id="conf_t3_price"></div>
+                            <div class="config-item"><label>Salvage Value</label><input type="number" id="conf_t3_salvage"></div>
+                            <div class="config-item"><label>Lifespan (Yrs)</label><input type="number" id="conf_t3_lifespan"></div>
+                            <div class="config-item"><label>Annual Rego</label><input type="number" id="conf_t3_rego"></div>
+                            <div class="config-item"><label>Annual Insurance</label><input type="number" id="conf_t3_insurance"></div>
+                            <div class="config-item"><label>Annual Maint.</label><input type="number" id="conf_t3_maint"></div>
+                            <div class="config-item"><label>Operating Days/Yr</label><input type="number" id="conf_t3_opDays"></div>
+                            <div class="config-item"><label>Fuel (L/100km)</label><input type="number" id="conf_t3_fuelConsumption"></div>
+                            <div class="config-item"><label>Tyre Set Cost</label><input type="number" id="conf_t3_tyreCost"></div>
+                            <div class="config-item"><label>Tyre Lifespan (km)</label><input type="number" id="conf_t3_tyreLifespan"></div>
+                            <div class="config-item"><label>Albany Trip km</label><input type="number" id="conf_t3_albanyTripKm"></div>
+                             <div class="config-item"><label>Bags per Albany Trip</label><input type="number" id="conf_t3_bagsPerTrip"></div>
+                            <div class="config-item"><label>CALC: Fixed Cost / Day</label><div class="calculated-value" id="calc_t3_fixedCostPerDay">$0.00</div></div>
+                            <div class="config-item"><label>CALC: Running Cost / km</label><div class="calculated-value" id="calc_t3_runningCostPerKm">$0.00</div></div>
+                            <div class="config-item"><label>CALC: Disposal Levy / m³</label><div class="calculated-value" id="calc_t3_disposalLevy">$0.00</div></div>
+                        </div>
+                    </fieldset>
+                </div>
+            </div>
+        </div>
+    </div>
+
+<script>
+    // [DEBUG] Log script initialization
+    console.log("Dynamic Costing Tool Initialized.");
+
+    // --- BASE CONFIGURATION DATA ---
+    // This object holds all the raw input numbers for the entire model.
+    const baseConfig = {
+        business: { totalAnnualOverheads: 5870, totalAnnualJobs: 285 },
+        fuelPrice: 1.95,
+        truck1: { price: 10000, salvage: 0, lifespan: 6, rego: 1024, insurance: 513, maint: 2500, opDays: 208, fuelConsumption: 15, tyreCost: 1380, tyreLifespan: 75000 },
+        truck2: { price: 35000, salvage: 10000, lifespan: 10, rego: 1025, insurance: 513, maint: 2500, opDays: 140, fuelConsumption: 15, tyreCost: 1500, tyreLifespan: 75000, collectionsPerDay: 2 },
+        truck3: { price: 15000, salvage: 5000, lifespan: 10, rego: 1100, insurance: 513, maint: 2500, opDays: 26, fuelConsumption: 20, tyreCost: 2250, tyreLifespan: 75000, albanyTripKm: 110, bagsPerTrip: 14 },
+        labor: { binJob: 65.00, bagGeneral: 40.00, bagGreen: 65.00, albanyTrip: 130.00 },
+        bin2m3: { costPerRental: 23.86 }, // This can be derived as well, but keeping it simple for now
+        bags: {
+            1: { price: 8.00, volume: 1 },
+            2: { price: 14.00, volume: 2 },
+            3: { price: 22.00, volume: 3 },
+        },
+        tipFees: {
+            bins: { "General Waste": 79.00, "Inert Waste": 40.00, "Green Waste": 10.00, "Metal": 0.00, "Contaminated General": 153.00 },
+            bags: { "General Waste": 34.00, "Green Waste": 10.00 }
+        }
+    };
+
+    // This object will hold the calculated, ready-to-use values.
+    let activeModel = {};
+
+    // --- FUNCTIONS ---
+    function populateConfigForm() {
+        // [DEBUG] Log config panel population
+        console.log("Populating configuration panel with base values.");
+        document.getElementById('conf_totalAnnualOverheads').value = baseConfig.business.totalAnnualOverheads;
+        document.getElementById('conf_totalAnnualJobs').value = baseConfig.business.totalAnnualJobs;
+        document.getElementById('conf_fuelPrice').value = baseConfig.fuelPrice;
+        
+        for (let i = 1; i <= 3; i++) {
+            for (const key in baseConfig[`truck${i}`]) {
+                const element = document.getElementById(`conf_t${i}_${key}`);
+                if (element) element.value = baseConfig[`truck${i}`][key];
+            }
+        }
+    }
+    
+    function recalculateModel() {
+        // [DEBUG] Log model recalculation
+        console.log("Recalculating the entire model...");
+        const getVal = (id) => parseFloat(document.getElementById(id).value) || 0;
+
+        // --- Business Wide Calcs ---
+        const totalOverheads = getVal('conf_totalAnnualOverheads');
+        const totalJobs = getVal('conf_totalAnnualJobs');
+        activeModel.overheadPerJob = totalJobs > 0 ? totalOverheads / totalJobs : 0;
+        document.getElementById('calc_overheadPerJob').textContent = `$${activeModel.overheadPerJob.toFixed(2)}`;
+        
+        const fuelPrice = getVal('conf_fuelPrice');
+
+        // --- Truck Calcs ---
+        for (let i = 1; i <= 3; i++) {
+            const t = {};
+            t.price = getVal(`conf_t${i}_price`);
+            t.salvage = getVal(`conf_t${i}_salvage`);
+            t.lifespan = getVal(`conf_t${i}_lifespan`);
+            t.rego = getVal(`conf_t${i}_rego`);
+            t.insurance = getVal(`conf_t${i}_insurance`);
+            t.maint = getVal(`conf_t${i}_maint`);
+            t.opDays = getVal(`conf_t${i}_opDays`);
+            t.fuelConsumption = getVal(`conf_t${i}_fuelConsumption`);
+            t.tyreCost = getVal(`conf_t${i}_tyreCost`);
+            t.tyreLifespan = getVal(`conf_t${i}_tyreLifespan`);
+
+            const depreciation = t.lifespan > 0 ? (t.price - t.salvage) / t.lifespan : 0;
+            const totalFixed = depreciation + t.rego + t.insurance + t.maint;
+            
+            const fuelPerKm = t.fuelConsumption > 0 ? (t.fuelConsumption / 100) * fuelPrice : 0;
+            const tyrePerKm = t.tyreLifespan > 0 ? t.tyreCost / t.tyreLifespan : 0;
+            
+            activeModel[`truck${i}`] = {
+                fixedCostPerDay: t.opDays > 0 ? totalFixed / t.opDays : 0,
+                runningCostPerKm: fuelPerKm + tyrePerKm
+            };
+            
+            document.getElementById(`calc_t${i}_fixedCostPerDay`).textContent = `$${activeModel[`truck${i}`].fixedCostPerDay.toFixed(2)}`;
+            document.getElementById(`calc_t${i}_runningCostPerKm`).textContent = `$${activeModel[`truck${i}`].runningCostPerKm.toFixed(2)}`;
+            
+            if (i === 3) { // Special calcs for Truck 3 disposal levy
+                const tripKm = getVal('conf_t3_albanyTripKm');
+                const bagsPerTrip = getVal('conf_t3_bagsPerTrip');
+                const tripRunningCost = activeModel.truck3.runningCostPerKm * tripKm;
+                const tripFixedCost = activeModel.truck3.fixedCostPerDay;
+                const totalTripCost = tripFixedCost + tripRunningCost + baseConfig.labor.albanyTrip;
+                activeModel.disposalLevyPerM3 = bagsPerTrip > 0 ? totalTripCost / bagsPerTrip : 0;
+                document.getElementById('calc_t3_disposalLevy').textContent = `$${activeModel.disposalLevyPerM3.toFixed(2)}`;
+            }
+        }
+        console.log("Active Model Updated:", activeModel);
+    }
+    
+    function populateFormOptions() {
+        // This is a simplified version; in a real app, this data would also be configurable
+        const binWasteSelect = document.getElementById('binWasteType');
+        Object.keys(baseConfig.tipFees.bins).forEach(key => binWasteSelect.add(new Option(key, key)));
+        const bagSizeSelect = document.getElementById('bagSize');
+        Object.keys(baseConfig.bags).forEach(key => bagSizeSelect.add(new Option(`${key}m³`, key)));
+        const bagWasteSelect = document.getElementById('bagWasteType');
+        Object.keys(baseConfig.tipFees.bags).forEach(key => bagWasteSelect.add(new Option(key, key)));
+    }
+
+    function calculateQuote() {
+        const jobType = document.getElementById('jobType').value;
+        const distance = getVal('distance');
+        let directCost = 0;
+        let breakdown = "";
+
+        if (jobType === 'bin') {
+            const baseCost = activeModel.truck1.fixedCostPerDay + baseConfig.bin2m3.costPerRental + baseConfig.labor.binJob;
+            const distanceCost = activeModel.truck1.runningCostPerKm * distance;
+            const tipFee = baseConfig.tipFees.bins[document.getElementById('binWasteType').value] * 2;
+            directCost = baseCost + distanceCost + tipFee;
+            breakdown = `<h3>Bin Job Cost Breakdown (2m³)</h3><p>Base Cost (Truck, Bin, Labor): $${baseCost.toFixed(2)}</p><p>Distance Cost (${distance} km): $${distanceCost.toFixed(2)}</p><p>Tip Fee: $${tipFee.toFixed(2)}</p>`;
+        } else { // Bag job
+            const bagSizeKey = document.getElementById('bagSize').value;
+            const bag = baseConfig.bags[bagSizeKey];
+            const wasteType = document.getElementById('bagWasteType').value;
+            const t2CollectionsPerDay = getVal('conf_t2_collectionsPerDay');
+            const truck2FixedAllocated = t2CollectionsPerDay > 0 ? activeModel.truck2.fixedCostPerDay : 0;
+
+            if (wasteType === 'Green Waste') {
+                const totalKm = distance + 15;
+                const totalRunningCost = activeModel.truck2.runningCostPerKm * totalKm;
+                const baseFixedPart = truck2FixedAllocated + baseConfig.labor.bagGreen + bag.price + (baseConfig.tipFees.bags[wasteType] * bag.volume);
+                directCost = baseFixedPart + totalRunningCost;
+                breakdown = `<h3>Green Waste Bag Job (${bag.volume}m³)</h3><p>Base Fixed: $${baseFixedPart.toFixed(2)}</p><p>Total Running Cost (${totalKm} km): $${totalRunningCost.toFixed(2)}</p>`;
+            } else { // General Waste
+                const collectionRunningCost = activeModel.truck2.runningCostPerKm * distance;
+                const collectionCost = truck2FixedAllocated + baseConfig.labor.bagGeneral + collectionRunningCost;
+                const disposalCost = bag.price + (baseConfig.tipFees.bags[wasteType] * bag.volume) + (activeModel.disposalLevyPerM3 * bag.volume);
+                directCost = collectionCost + disposalCost;
+                breakdown = `<h3>General Waste Bag Job (${bag.volume}m³)</h3><p>Collection Cost: $${collectionCost.toFixed(2)}</p><p>Disposal Cost: $${disposalCost.toFixed(2)}</p>`;
+            }
+        }
+        
+        const overheadCost = activeModel.overheadPerJob;
+        const totalBreakEven = directCost + overheadCost;
+
+        document.getElementById('quoteResult').innerHTML = `${breakdown}<hr><p><strong>Direct Job Cost: $${directCost.toFixed(2)}</strong></p><p>+ Overhead Allocation: $${overheadCost.toFixed(2)}</p><h3>Total Break-Even Cost: $${totalBreakEven.toFixed(2)}</h3><p><em>Add your desired profit margin to this amount to get the final customer price.</em></p>`;
+        document.getElementById('quoteResult').classList.remove('hidden');
+    }
+
+    // --- SCRIPT EXECUTION START ---
+    window.onload = () => {
+        const getVal = (id) => parseFloat(document.getElementById(id).value) || 0;
+        
+        populateConfigForm();
+        populateFormOptions();
+        recalculateModel(); // Initial calculation on page load
+        
+        document.getElementById('configForm').addEventListener('input', recalculateModel);
+        document.getElementById('jobType').dispatchEvent(new Event('change'));
+        document.getElementById('jobType').addEventListener('change', function() {
+            document.getElementById('binOptions').classList.toggle('hidden', this.value !== 'bin');
+            document.getElementById('bagOptions').classList.toggle('hidden', this.value === 'bin');
+        });
+    };
+</script>
+
+</body>
+</html>
